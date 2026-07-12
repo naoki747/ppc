@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proxy Performance Check</title>
+<style>
+:root{
+  --bg:#f8fafd;--surface:#ffffff;--surface2:#f1f3f4;--text:#202124;--muted:#5f6368;--line:#dadce0;
+  --blue:#1a73e8;--blueSoft:#e8f0fe;--green:#188038;--greenSoft:#e6f4ea;--yellow:#f9ab00;--red:#d93025;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Roboto,Arial,"Noto Sans JP",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit}.wrap{max-width:980px;margin:0 auto;padding:48px 24px 64px}.top{display:none}.btn{border:0;border-radius:20px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;padding:12px 24px;cursor:pointer;transition:background .18s ease,transform .18s ease}.btn:hover{background:#1765cc}.btn:active{transform:scale(.98)}.btn:disabled{background:#9aa0a6;cursor:wait;transform:none}
+.intro{min-height:calc(100vh - 96px);display:grid;place-items:center;text-align:center}.introInner{width:100%;max-width:640px;animation:fadeUp .45s ease both}.appIcon{width:56px;height:56px;margin:0 auto 22px;border-radius:16px;background:linear-gradient(135deg,#e8f0fe,#e6f4ea);display:grid;place-items:center}.appIcon::before{content:"";width:28px;height:28px;border-radius:50%;background:conic-gradient(var(--blue) 0 72deg,#34a853 72deg 160deg,#fbbc04 160deg 238deg,#ea4335 238deg 310deg,var(--blue) 310deg)}.intro h2{font-size:36px;line-height:1.18;letter-spacing:-.035em;font-weight:500;margin:0 0 12px}.intro p{max-width:560px;margin:0 auto 28px;color:var(--muted);font-size:15px;line-height:1.85}.hint{margin-top:18px;font-size:12px;color:#80868b}.measuring{display:none;max-width:760px;margin:8px auto 0}.measuring.show{display:block;animation:fadeUp .28s ease both}.measureSurface{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:24px}.statusLine{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.statusText{font-size:14px;font-weight:500;color:#3c4043}.percent{font-size:13px;color:var(--muted)}.progress{height:6px;background:#edf0f3;overflow:hidden;border-radius:999px}.progress div{height:100%;width:0;background:var(--blue);transition:width .35s ease}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}.step{border-radius:14px;padding:11px 10px;font-size:12px;text-align:center;color:var(--muted);background:var(--surface2);transition:background .2s ease,color .2s ease}.step.active{background:var(--blueSoft);color:#174ea6;font-weight:600}.step.done{background:var(--greenSoft);color:var(--green);font-weight:600}.results{display:none;margin-top:0}.results.show{display:block;animation:fadeUp .45s ease both}.resultHeader{display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:32px}.scoreBlock{display:grid;place-items:center}.scoreLabel{font-size:12px;font-weight:600;color:#80868b;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;text-align:center}.scoreRing{position:relative;width:178px;height:178px;display:grid;place-items:center}.scoreRing svg{position:absolute;inset:0;transform:rotate(-90deg);overflow:visible}.scoreTrack{fill:none;stroke:#edf0f3;stroke-width:12}.scoreProgress{fill:none;stroke:var(--blue);stroke-width:12;stroke-linecap:round;stroke-dasharray:452.39;stroke-dashoffset:452.39;transition:stroke-dashoffset 1.05s cubic-bezier(.2,.8,.2,1),stroke .35s ease}.scoreCenter{text-align:center;z-index:1}.score{font-size:54px;font-weight:600;letter-spacing:-.06em}.score span{font-size:15px;color:var(--muted);letter-spacing:-.02em}.scoreCaption{margin-top:7px;font-size:11px;color:var(--muted);font-weight:600}.grade{font-size:30px;font-weight:500;letter-spacing:-.03em;margin:0 0 10px}.message{max-width:580px;color:var(--muted);font-size:14px;line-height:1.8;margin:0}.sectionTitle{margin:34px 0 10px;font-size:14px;font-weight:600;color:#3c4043}.list{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden}.gridLine{display:grid;grid-template-columns:1fr 128px 128px;align-items:center;min-height:64px;padding:0 20px;border-bottom:1px solid #edf0f3;opacity:0;transform:translateY(8px);animation:rowIn .38s ease forwards}.gridLine:last-child{border-bottom:0}.gridLine:nth-child(1){animation-delay:.04s}.gridLine:nth-child(2){animation-delay:.08s}.gridLine:nth-child(3){animation-delay:.12s}.gridLine:nth-child(4){animation-delay:.16s}.gridLine:nth-child(5){animation-delay:.20s}.gridLine:nth-child(6){animation-delay:.24s}.gridLine:nth-child(7){animation-delay:.28s}.gridLine.head{min-height:44px;background:#f8fafd;color:#80868b;font-size:12px;font-weight:600;opacity:1;transform:none;animation:none}.name{font-weight:500}.desc{font-size:12px;color:var(--muted);margin-top:4px}.value{text-align:right;font-size:20px;font-weight:600;letter-spacing:-.035em}.unit{font-size:12px;color:var(--muted);font-weight:600}.judge{text-align:right;font-size:13px;font-weight:600}.ok{color:var(--green)}.mid{color:#b06000}.ng{color:var(--red)}.advice{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{border-radius:999px;padding:9px 13px;background:var(--surface2);font-size:12px;color:#3c4043;font-weight:500;opacity:0;transform:translateY(6px);animation:rowIn .3s ease forwards}.serverList{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden}.env{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}.note{margin:8px auto 0;color:#858b92;font-size:11px;line-height:1.65;text-align:center;max-width:760px}.hidden{display:none!important}@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes rowIn{to{opacity:1;transform:translateY(0)}}@media(max-width:760px){.wrap{padding:34px 18px 48px}.intro h2{font-size:30px}.resultHeader{grid-template-columns:1fr;text-align:center;padding:26px 20px}.message{margin:auto}.scoreRing{width:160px;height:160px}.score{font-size:48px}.gridLine{grid-template-columns:1fr;gap:5px;padding:14px 16px}.gridLine.head{display:none}.value,.judge{text-align:left}.steps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="mark" aria-hidden="true"></div><div><h1>Proxy Performance Check</h1><div class="version">Proxy route performance scoring</div></div></div>
+    <button id="topRun" class="btn">計測開始</button>
+  </header>
+
+  <section id="intro" class="intro">
+    <div class="introInner">
+      <div class="appIcon" aria-hidden="true"></div><h2>Proxy経由の通信性能を<br>簡潔に診断します</h2>
+      <p>Proxy接続中の速度、応答遅延、WebSocketの安定性、負荷時の遅延を計測し、Proxy経由での実用性を評価します。</p>
+      <button id="mainRun" class="btn">計測開始</button>
+      <div class="hint">Proxy接続を有効にした状態で計測してください。通常は20〜40秒ほどで完了します</div>
+    </div>
+  </section>
+
+  <section id="measuring" class="measuring">
+    <div class="measureSurface">
+      <div class="statusLine"><div class="statusText" id="status">待機中</div><div class="percent" id="percent">0%</div></div>
+      <div class="progress"><div id="progress"></div></div>
+      <div class="steps">
+        <div class="step" id="step1">応答確認</div>
+        <div class="step" id="step2">WebSocket</div>
+        <div class="step" id="step3">速度測定</div>
+        <div class="step" id="step4">負荷確認</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="results">
+    <div class="resultHeader">
+      <div class="scoreBlock">
+        <div class="scoreLabel">Total score</div>
+        <div class="scoreRing" aria-label="総合スコア">
+          <svg viewBox="0 0 172 172" aria-hidden="true">
+            <circle class="scoreTrack" cx="86" cy="86" r="72"></circle>
+            <circle class="scoreProgress" id="scoreProgress" cx="86" cy="86" r="72"></circle>
+          </svg>
+          <div class="scoreCenter">
+            <div class="score"><span id="score">0</span><span>/100</span></div>
+            <div class="scoreCaption" id="scoreCaption">未測定</div>
+          </div>
+        </div>
+      </div>
+      <div><h2 class="grade" id="grade">Result</h2><p class="message" id="message">計測結果を表示します。</p></div>
+    </div>
+
+    <div class="sectionTitle">Proxy性能サマリー</div>
+    <div class="list">
+      <div class="gridLine head"><div>項目</div><div style="text-align:right">値</div><div style="text-align:right">評価</div></div>
+      <div id="summaryRows"></div>
+    </div>
+
+    <div class="sectionTitle">Proxy接続に関する診断メモ</div>
+    <div class="advice" id="advice"></div>
+
+    <div class="sectionTitle">Proxy経由のWebSocket接続先</div>
+    <div class="serverList" id="servers"></div>
+
+    <div class="env" id="env">環境情報を取得中...</div>
+    <div class="note">このページはHTML単体で公開サーバーに接続し、Proxy経由の通信性能を簡易計測します。Proxyを有効にした状態で実行してください。評価はProxy経由の実用性を判断しやすいよう、一般的な高速回線ベンチマークよりも緩やかに調整しています。</div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const servers=[{name:'websocket.org',url:'wss://echo.websocket.org'},{name:'Postman',url:'wss://ws.postman-echo.com/raw'},{name:'RapidToolSet',url:'wss://echo.rapidtoolset.com/ws'}];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));const med=a=>{const b=a.filter(Number.isFinite).sort((x,y)=>x-y);return b.length?(b.length%2?b[(b.length-1)/2]:(b[b.length/2-1]+b[b.length/2])/2):null};const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+function setStatus(s){$('status').textContent=s}function setProgress(n){n=clamp(Math.round(n),0,100);$('progress').style.width=n+'%';$('percent').textContent=n+'%'}
+function setStep(n){for(let i=1;i<=4;i++){const el=$('step'+i);el.classList.remove('active','done');if(i<n)el.classList.add('done');if(i===n)el.classList.add('active')}}
+function colorClass(score){return score>=70?'ok':score>=40?'mid':'ng'}function judge(score){if(score>=85)return'良好';if(score>=70)return'標準';if(score>=50)return'使用可';if(score>=30)return'制限あり';return'低い'}
+function sMbps(m){if(!Number.isFinite(m))return 0;if(m>=100)return 100;if(m>=30)return 88+(m-30)*.17;if(m>=10)return 75+(m-10)*.65;if(m>=3)return 58+(m-3)*2.43;if(m>=1)return 43+(m-1)*7.5;if(m>=0.3)return 25+(m-.3)*25.7;if(m>=0.05)return 12+(m-.05)*52;return clamp(m*240,0,12)}
+function sLatency(ms){if(!Number.isFinite(ms))return 0;if(ms<=60)return 100;if(ms<=120)return 100-(ms-60)*.35;if(ms<=250)return 79-(ms-120)*.22;if(ms<=500)return 50-(ms-250)*.10;if(ms<=1000)return 25-(ms-500)*.03;return 8}
+function sJitter(ms){if(!Number.isFinite(ms))return 0;if(ms<=12)return 100;if(ms<=35)return 100-(ms-12)*1.2;if(ms<=90)return 72-(ms-35)*.65;if(ms<=200)return 36-(ms-90)*.18;return 12}
+function sBloat(ms){if(!Number.isFinite(ms))return 0;if(ms<=60)return 100;if(ms<=180)return 100-(ms-60)*.35;if(ms<=400)return 58-(ms-180)*.14;if(ms<=900)return 27-(ms-400)*.03;return 10}
+function fmt(x,d=1){return Number.isFinite(x)?x.toFixed(d):'--'}
+function wsPing(s,t=4200){return new Promise(res=>{let ws,done=false,timer;const st=performance.now();const fin=r=>{if(done)return;done=true;clearTimeout(timer);try{ws&&ws.close()}catch(e){}res(r)};timer=setTimeout(()=>fin({ok:false,name:s.name}),t);try{ws=new WebSocket(s.url);ws.onopen=()=>ws.send(JSON.stringify({t:Date.now(),r:Math.random()}));ws.onmessage=()=>fin({ok:true,name:s.name,rtt:performance.now()-st});ws.onerror=()=>fin({ok:false,name:s.name})}catch(e){fin({ok:false,name:s.name})}})}
+async function wsTest(){let rows=[];for(const s of servers){let a=[];for(let i=0;i<3;i++){const r=await wsPing(s);if(r.ok)a.push(r.rtt);await sleep(80)}rows.push({name:s.name,ok:a.length>0,rtt:med(a),samples:a})}let all=rows.flatMap(r=>r.samples);let m=med(all);return{rows,rtt:m,jitter:all.length>1?avg(all.map(x=>Math.abs(x-m))):null,success:all.length/(servers.length*3)*100}}
+async function smallLatency(){let arr=[];for(let i=0;i<4;i++){try{let st=performance.now();let r=await fetch(`https://speed.cloudflare.com/__down?bytes=10000&r=${Math.random()}`,{cache:'no-store'});await r.arrayBuffer();arr.push(performance.now()-st)}catch(e){}await sleep(80)}return med(arr)}
+async function downTest(){let rates=[];for(const bytes of [500000,1500000,4000000]){let st=performance.now();let r=await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&r=${Math.random()}`,{cache:'no-store'});let b=await r.arrayBuffer();rates.push((b.byteLength*8/1024/1024)/((performance.now()-st)/1000))}return med(rates)}
+async function upTest(){let rates=[];for(const bytes of [128000,512000,1500000]){let body=new Uint8Array(bytes);let st=performance.now();try{await fetch(`https://speed.cloudflare.com/__up?r=${Math.random()}`,{method:'POST',body,cache:'no-store'});rates.push((bytes*8/1024/1024)/((performance.now()-st)/1000))}catch(e){}}return med(rates)}
+async function loadedLatency(){let arr=[],busy=true;(async()=>{try{await downTest()}catch(e){}busy=false})();let end=performance.now()+4500;while(busy&&performance.now()<end){try{let st=performance.now();let r=await fetch(`https://speed.cloudflare.com/__down?bytes=10000&r=${Math.random()}`,{cache:'no-store'});await r.arrayBuffer();arr.push(performance.now()-st)}catch(e){}await sleep(150)}return med(arr)}
+function grade(s){if(s>=85)return['Excellent','低速回線を考慮した基準では、非常に良好な状態です。'];if(s>=70)return['Good','Proxy経由でも一般的なWeb利用は十分に安定して使える状態です。'];if(s>=50)return['Usable','Proxy経由での軽いWeb閲覧やメッセージ用途では実用範囲です。大容量通信では待ち時間が出る可能性があります。'];if(s>=30)return['Limited','Proxy経由ではテキスト中心の利用は可能ですが、画像・動画・通話では制限を感じやすい状態です。'];return['Poor','Proxy経由の通信品質がかなり低い状態です。Proxyサーバー、接続地域、回線状況の見直しを推奨します。']}
+function makeAdvice(r){let a=[];if(r.down<0.3)a.push('Proxy経由のダウンロード速度がかなり低い');else if(r.down<3)a.push('Proxy経由のダウンロードは軽量用途向き');if(r.up&&r.up<0.3)a.push('Proxy経由のアップロード速度がかなり低い');else if(r.up&&r.up<1)a.push('Proxy経由のアップロードは軽量用途向き');if(r.delay>250)a.push('Proxy経由の応答遅延が高め');if(r.jitter>60)a.push('Proxy経由の遅延の揺らぎが大きい');if(r.bloat>220)a.push('Proxy経由で通信中に遅延が増えやすい');if(r.success<65)a.push('Proxy経由のWebSocket接続が不安定');if(!a.length)a.push('Proxy経由として大きな問題はありません');return a}
+function row(name,desc,value,unit,score){return `<div class="gridLine"><div><div class="name">${name}</div><div class="desc">${desc}</div></div><div class="value">${value} <span class="unit">${unit}</span></div><div class="judge ${colorClass(score)}">${judge(score)}</div></div>`}
+function renderServers(rows){$('servers').innerHTML=rows.map(r=>row(r.name,'Proxy経由で公開Echoサーバーへ接続した往復遅延',r.ok?fmt(r.rtt):'失敗',r.ok?'ms':'',r.ok?sLatency(r.rtt):0)).join('')}
+function scoreColor(score){return score>=85?'#188038':score>=70?'#1a73e8':score>=50?'#f9ab00':score>=30?'#e8710a':'#d93025'}
+function animateScore(target){
+  const el=$('score');
+  const ring=$('scoreProgress');
+  const caption=$('scoreCaption');
+  const circumference=2*Math.PI*72;
+  ring.style.stroke=scoreColor(target);
+  ring.style.strokeDasharray=circumference;
+  ring.style.strokeDashoffset=circumference;
+  const start=performance.now();
+  const dur=1050;
+  function tick(now){
+    const p=clamp((now-start)/dur,0,1);
+    const eased=1-Math.pow(1-p,3);
+    const current=Math.round(target*eased);
+    el.textContent=current;
+    ring.style.strokeDashoffset=circumference*(1-(target*eased)/100);
+    if(current>=85)caption.textContent='非常に良好';
+    else if(current>=70)caption.textContent='良好';
+    else if(current>=50)caption.textContent='使用可';
+    else if(current>=30)caption.textContent='制限あり';
+    else caption.textContent='低い';
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function env(){const c=navigator.connection||navigator.webkitConnection||navigator.mozConnection;let x=[`Online: ${navigator.onLine?'Yes':'No'}`,`CPU threads: ${navigator.hardwareConcurrency||'Unknown'}`,`Screen: ${screen.width}×${screen.height}`];if(c)x.push(`Browser estimate: ${c.effectiveType||'Unknown'} / ${c.rtt||'Unknown'}ms / ${c.downlink||'Unknown'}Mbps`);$('env').textContent=x.join(' ｜ ')}
+async function run(){document.querySelectorAll('.btn').forEach(b=>b.disabled=true);$('intro').classList.add('hidden');$('measuring').classList.remove('hidden');$('measuring').classList.add('show');$('results').classList.remove('show');$('score').textContent='0';$('scoreCaption').textContent='計測中';$('scoreProgress').style.strokeDashoffset='452.39';setProgress(3);setStep(1);try{setStatus('応答遅延を確認しています');const http=await smallLatency();setProgress(20);setStep(2);setStatus('WebSocket接続を確認しています');const ws=await wsTest();setProgress(45);setStep(3);setStatus('通信速度を測定しています');const down=await downTest();setProgress(62);const up=await upTest();setProgress(76);setStep(4);setStatus('負荷時の遅延を確認しています');const loaded=await loadedLatency();setProgress(94);const delay=med([http,ws.rtt].filter(Number.isFinite));const bloat=Number.isFinite(loaded)&&Number.isFinite(delay)?Math.max(0,loaded-delay):null;const speed=Math.round(sMbps(down)*.62+sMbps(up)*.38);const realtime=Math.round(sLatency(delay)*.56+sJitter(ws.jitter)*.44);const stable=Math.round(ws.success*.62+sBloat(bloat)*.38);const web=Math.round(sLatency(http)*.55+sBloat(bloat)*.45);const total=Math.round(speed*.32+realtime*.31+stable*.24+web*.13);const [g,m]=grade(total);$('grade').textContent=g;$('message').textContent=m;$('summaryRows').innerHTML=[row('速度','ダウンロードとアップロードを総合評価',speed,'/100',speed),row('リアルタイム性','遅延とジッターを評価',realtime,'/100',realtime),row('安定性','WebSocket成功率と負荷時遅延を評価',stable,'/100',stable),row('Web体感','HTTP応答と負荷時の重さを評価',web,'/100',web),row('Download','Proxy経由でCloudflareへ接続した簡易ダウンロード測定',fmt(down),'Mbps',sMbps(down)),row('Upload','Proxy経由でCloudflareへ接続した簡易アップロード測定',fmt(up),'Mbps',sMbps(up)),row('Delay','Proxy経由のHTTP/WebSocket遅延中央値',fmt(delay),'ms',sLatency(delay))].join('');$('advice').innerHTML=makeAdvice({down,up,delay,jitter:ws.jitter,bloat,success:ws.success}).map((x,i)=>`<span class="chip" style="animation-delay:${i*.08}s">${x}</span>`).join('');renderServers(ws.rows);setProgress(100);setStatus('計測が完了しました');setStep(5);$('measuring').classList.add('hidden');$('results').classList.add('show');animateScore(total);setTimeout(()=>$('results').scrollIntoView({block:'start'}),250)}catch(e){console.error(e);setStatus('計測中にエラーが発生しました');$('results').classList.add('show');$('grade').textContent='Error';$('message').textContent='外部サーバーへの接続がブロックされた可能性があります。Proxy設定、接続先サーバー、ブラウザ設定を確認し、時間を置いて再度お試しください。'}finally{document.querySelectorAll('.btn').forEach(b=>b.disabled=false)}}
+env();$('mainRun').addEventListener('click',run);$('topRun').addEventListener('click',run);
+</script>
+</body>
+</html>
